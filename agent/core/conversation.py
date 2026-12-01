@@ -20,8 +20,8 @@ class Message:
     def __post_init__(self):
         if not self.role or not self.role.strip():
             raise ValueError("Message role cannot be None or empty")
-        if self.content is None or not self.content.strip():
-            raise ValueError("Message content cannot be None or empty")
+        if self.content is None:
+            raise ValueError("Message content cannot be None")
 
     def to_dict(self) -> dict:
         d: dict[str, Any] = {"role": self.role, "content": self.content}
@@ -76,14 +76,6 @@ class Conversation:
             raise ValueError("Tool result name cannot be None or empty")
         self.messages.append(
             Message(role="tool", content=content, tool_call_id=tool_call_id, name=name)
-        )
-
-    def add_message(self, role: str, content: str, tool_calls: Optional[list] = None, tool_call_id: Optional[str] = None, name: Optional[str] = None):
-        """Add a message directly with validation."""
-        if content is None or not content.strip():
-            raise ValueError("Message content cannot be None or empty")
-        self.messages.append(
-            Message(role=role, content=content, tool_calls=tool_calls, tool_call_id=tool_call_id, name=name)
         )
 
     def get_messages(self) -> list[dict]:
