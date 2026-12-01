@@ -390,6 +390,27 @@ class TestConversation(unittest.TestCase):
         finally:
             shutil.rmtree(tmpdir)
 
+    def test_save_load_round_trips_empty_assistant_and_tool_content(self):
+        """load() must be able to read back what save() wrote, including
+        empty assistant/tool messages, which are valid shapes."""
+        tmpdir = tempfile.mkdtemp()
+        try:
+            conv = Conversation()
+            conv.add_system("System")
+            conv.add_assistant("", [{"id": "1", "function": {"name": "read_file"}}])
+            conv.add_tool_result("1", "read_file", "")
+
+            path = Path(tmpdir) / "conv.json"
+            conv.save(path)
+
+            conv2 = Conversation()
+            conv2.load(path)
+            self.assertEqual(len(conv2.messages), 3)
+            self.assertEqual(conv2.messages[1].content, "")
+            self.assertEqual(conv2.messages[2].content, "")
+        finally:
+            shutil.rmtree(tmpdir)
+
     def test_assistant_message_may_be_empty_when_tool_calls_present(self):
         """Native tool calls arrive with empty content; that is a valid message."""
         conv = Conversation()

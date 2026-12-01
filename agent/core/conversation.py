@@ -20,6 +20,8 @@ class Message:
     def __post_init__(self):
         if not self.role or not self.role.strip():
             raise ValueError("Message role cannot be None or empty")
+        if self.content is None:
+            raise ValueError("Message content cannot be None")
 
     def to_dict(self) -> dict:
         d: dict[str, Any] = {"role": self.role, "content": self.content}
