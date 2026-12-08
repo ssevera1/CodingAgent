@@ -80,17 +80,8 @@ class Conversation:
 
     def get_messages(self) -> list[dict]:
         """Get messages formatted for the LLM API, with context management."""
-        self._validate_messages()
         self._trim_context()
         return [m.to_dict() for m in self.messages]
-
-    def _validate_messages(self):
-        """Validate message content structure before LLM submission."""
-        for msg in self.messages:
-            if not msg.role or not msg.role.strip():
-                raise ValueError("Message role cannot be None or empty")
-            if msg.content is None:
-                raise ValueError("Message content cannot be None")
 
     def _trim_context(self):
         """Trim conversation to fit within limits, keeping system message."""
