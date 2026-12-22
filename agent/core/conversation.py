@@ -33,6 +33,18 @@ class Message:
             d["name"] = self.name
         return d
 
+    @staticmethod
+    def from_dict(d: dict) -> "Message":
+        """Create a Message from a dictionary."""
+        return Message(
+            role=d["role"],
+            content=d["content"],
+            tool_calls=d.get("tool_calls"),
+            tool_call_id=d.get("tool_call_id"),
+            name=d.get("name"),
+            timestamp=d.get("timestamp", 0),
+        )
+
 
 class Conversation:
     """Manages conversation history with context window awareness."""
@@ -122,16 +134,7 @@ class Conversation:
             data = json.load(f)
         self.messages = []
         for d in data:
-            self.messages.append(
-                Message(
-                    role=d["role"],
-                    content=d["content"],
-                    tool_calls=d.get("tool_calls"),
-                    tool_call_id=d.get("tool_call_id"),
-                    name=d.get("name"),
-                    timestamp=d.get("timestamp", 0),
-                )
-            )
+            self.messages.append(Message.from_dict(d))
 
     @property
     def turn_count(self) -> int:
