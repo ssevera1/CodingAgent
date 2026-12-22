@@ -33,9 +33,10 @@ class Message:
             d["name"] = self.name
         return d
 
+    @staticmethod
     def from_dict(d: dict) -> "Message":
-        """Create a Message from a dictionary, validating tool_calls preservation."""
-        message = Message(
+        """Create a Message from a dictionary."""
+        return Message(
             role=d["role"],
             content=d["content"],
             tool_calls=d.get("tool_calls"),
@@ -43,12 +44,6 @@ class Message:
             name=d.get("name"),
             timestamp=d.get("timestamp", 0),
         )
-        # Validate that tool_calls are not silently lost for assistant messages
-        if d.get("tool_calls") and not message.tool_calls:
-            raise ValueError(
-                f"tool_calls field was lost during conversion for {message.role} message"
-            )
-        return message
 
 
 class Conversation:

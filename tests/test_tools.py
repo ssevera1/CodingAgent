@@ -451,6 +451,34 @@ class TestConversation(unittest.TestCase):
         with self.assertRaises(ValueError):
             conv.add_tool_result("1", "grep", None)
 
+    def test_save_load_round_trips_tool_calls(self):
+        """tool_calls must survive a save()/load() round trip, not just content."""
+        tmpdir = tempfile.mkdtemp()
+        try:
+            conv = Conversation()
+            conv.add_assistant("", [{"id": "1", "function": {"name": "read_file"}}])
+
+            path = Path(tmpdir) / "conv.json"
+            conv.save(path)
+
+            conv2 = Conversation()
+            conv2.load(path)
+            self.assertEqual(
+                conv2.messages[0].tool_calls,
+                [{"id": "1", "function": {"name": "read_file"}}],
+            )
+        finally:
+            shutil.rmtree(tmpdir)
+
+    def test_message_from_dict_is_static(self):
+        """from_dict must be callable on an instance, not just the class,
+        which requires @staticmethod since it takes no self/cls."""
+        d = {"role": "user", "content": "hi"}
+        instance = Message.from_dict(d)
+        result = instance.from_dict(d)
+        self.assertEqual(result.role, "user")
+        self.assertEqual(result.content, "hi")
+
 
 class TestSafety(unittest.TestCase):
     def test_sensitive_files(self):
